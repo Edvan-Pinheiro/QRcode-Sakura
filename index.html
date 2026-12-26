@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerador QR Code Avançado</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
+body {
+  background: #333;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #fff;
+  padding: 40px 20px;
+  min-height: 100vh;
+}
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+h1 {
+  text-align: center;
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+  text-shadow: 2px 2px 4px #0005;
+}
+.subtitle {
+  text-align: center;
+  font-size: 1rem;
+  opacity: 0.9;
+  margin-bottom: 40px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  margin-bottom: 10px;
+}
+.card {
+  background: #fff2;
+  border-radius: 21px;
+  padding: 10px;
+  box-shadow: 0 0 32px #0003;
+  border: 1px solid #fff3;
+  transition: transform 0.3s ease;
+}
+.card:hover {
+  border: 1px solid #fff;
+}
+.card h2 {
+  font-size: 1.3rem;
+  color: #fff;
+  text-align: center;
+  margin-bottom:-10px;
+}
+.card p {
+  font-size: 0.85rem;
+  opacity: 0.8;
+  margin: 10px 0;
+  text-align: center;
+  line-height: 1.4;
+}
+.card h4 {
+  font-size: 1rem;
+  margin: 12px 0;
+  text-align: center;
+}
+.qr-wrapper {
+  background: #fff;
+  max-width: 250px;
+  padding: 10px;
+  border-radius: 10px;
+  box-shadow: 0 4px 15px #0003;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: auto;
+}
+.qr-wrapper img {
+  width: 100%;
+}
+.code-section {
+  background: #0005;
+  border: 1px solid #000;
+  border-radius: 15px;
+  padding: 10px;
+  margin-top: 40px;
+}
+.code-section h2 {
+  font-size: 1.5rem;
+  margin-bottom: 20px;
+}
+.code-block {
+  background: #1E1E1E;
+  border-radius: 10px;
+  padding: 10px;
+  overflow-x: auto;
+  font-family: monospace;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+.docs {
+  background: #fff1;
+  border-radius: 20px;
+  padding: 10px;
+  margin-top: 20px;
+  border: 1px solid #fff3;
+}
+.docs h2 {
+  font-size: 1.8rem;
+  margin-bottom: 20px;
+}
+.docs .code-block {
+  margin-bottom: 25px;
+}
+.card .code-block {
+  background: #1E1E1E;
+  border-radius: 14px;
+  padding: 10px;
+  overflow-x: auto;
+  font-family: monospace;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  margin-bottom: 0;
+}
+.card .code-block code {white-space: pre-wrap}
+.code-block code {
+  white-space: pre-wrap;
+  color: #D4D4D4;
+}
+.attribute {
+  color: #9CDCFE;
+}
+.value {
+  color: #CE9175;
+}
+.tag {
+  color: #569CD6;
+}
+.config-layout {
+    display: grid;
+    grid-template-columns: 1fr 4fr;
+    gap: 15px;
+    margin-bottom: 30px;
+    max-height: 400px;
+  }
+  #qr-config-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  @media (max-width: 1024px) {
+    .config-layout {
+      grid-template-columns: 1fr;
+      max-height: 2000px;
+    }
+  }
+  .config-card {
+    background: #fff3;
+    border-radius: 16px;
+    padding: 8px;
+    box-shadow: 0 0 24px #0004;
+    border: 1px solid #fff4;
+  }
+  .config-card h2 {
+    font-size: 1.2rem;
+    color: #fff;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .config-card fieldset {
+    border: 1px solid #fff4;
+    border-radius: 8px;
+    padding: 8px;
+  }
+  .config-card legend {
+    color: #fff;
+    padding: 0 8px;
+    font-weight: bold;
+    font-size: 1rem;
+  }
+  .form-group {
+    margin-bottom: 2px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    opacity: 0.95;
+    margin-bottom: 4px;
+    margin-top:-5px;
+  }
+  .form-group input:not([type="range"]),
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    padding: 4px 6px;
+    border: none;
+    border-radius: 6px;
+    background-color: #fff;
+    color: #000;
+    font-size: 0.95rem;
+    transition: border-color 0.3s ease;
+    appearance: none;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: #a8dadc;
+    outline: none;
+    box-shadow: 0 0 4px #a8dadc66;
+  }
+  .color-input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .color-input-wrapper input[type="color"] {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    cursor: pointer;
+    background: none;
+  }
+  .color-input-wrapper input[type="text"] {
+    flex-grow: 1;
+  }
+  .form-group input[type="range"] {
+    width: 100%;
+  }
+  .qr-preview-wrapper {
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    max-width: 300px;
+  }
+  .qr-preview-wrapper .qr-wrapper {
+    max-width: 250px;
+  }
+  .config-form-card {
+    overflow-y: auto;
+    max-height: 400px;
+    width: 100%;
+  }
+@media (max-width: 768px) {
+  h1 {
+    font-size: 2rem;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  body {
+    padding: 20px 10px;
+  }
+  .config-layout {
+    max-height: 2000px;
+  }
+}
+.btn-download {
+  display: inline-block;
+  padding: 12px 20px;
+  background: #077940;
+  color: #fff;
+  font-size: 16px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: .2s;
+  margin-bottom: 10px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>▣ gerarQR (uso fácil)</h1>
+  <p class="subtitle">Personalize seus QR Codes com cores, gradientes, formatos e logos</p>
+<div class="config-layout" id="config-section">
+  <div class="config-card qr-preview-wrapper">
+    <h2>Visualização do QR Code</h2>
+    <p class="subtitle" style="margin-bottom: 15px;">Sua customização aparece aqui</p>
+    <div class="qr-wrapper">
+      <img id="custom-qr-image" data-value="gerarQR" data-width="250" data-height="250"
+        data-color-dark="#1e3c72" data-color-light="#ffffff" data-correction="M">
+    </div>
+  </div>
+  <div class="config-card config-form-card">
+    <form id="qr-config-form">
+      <fieldset>
+        <legend>📝 Conteúdo e Dimensões</legend>
+        <div class="form-group">
+          <label for="qr-value">data-value</label>
+          <textarea id="qr-value" rows="2" placeholder="Ex: https://site.com.br" required>gerarQR</textarea>
+        </div>
+        <div class="form-group" style="display: flex; gap: 15px;">
+          <div style="flex-grow: 1;">
+            <label for="qr-width">data-width</label>
+            <input type="number" id="qr-width" value="250" min="50">
+          </div>
+          <div style="flex-grow: 1;">
+            <label for="qr-height">data-height</label>
+            <input type="number" id="qr-height" value="250" min="50">
+          </div>
+          <div style="flex-grow: 1;">
+            <label for="qr-error-correction">data-correction</label>
+            <select id="qr-error-correction">
+              <option value="L">L - Baixa (7%)</option>
+              <option value="M">M - Média (15%)</option>
+              <option value="Q">Q - Quase Alta (25%)</option>
+              <option value="H" selected>H - Alta (30%)</option>
+            </select>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>🎨 Cores e Gradientes</legend>
+        <div style="display: flex; gap: 15px;">
+          <div class="form-group" style="flex-grow: 1;">
+            <label for="qr-color-dark">data-color-dark</label>
+            <div class="color-input-wrapper">
+              <input type="color" id="qr-color-dark-picker" value="#1e3c72">
+              <input type="text" id="qr-color-dark" value="#1e3c72">
+            </div>
+          </div>
+          <div class="form-group" style="flex-grow: 1;">
+            <label for="qr-color-light">data-color-light</label>
+            <div class="color-input-wrapper">
+              <input type="color" id="qr-color-light-picker" value="#ffffff">
+              <input type="text" id="qr-color-light" value="#ffffff">
+            </div>
+          </div>
+          <div class="form-group" style="flex-grow: 1; width: 100%;">
+            <label for="qr-gradient-type">data-gradient-type</label>
+            <select id="qr-gradient-type" style="margin-top:3px">
+              <option value="">Sem Gradiente</option>
+              <option value="linear">Linear</option>
+              <option value="radial" selected>Radial</option>
+            </select>
+          </div>
+        </div>
+        <div style="display: flex; gap: 15px;">
+          <div class="form-group" style="flex-grow: 1;">
+            <label for="qr-gradient-start">data-gradient-start</label>
+            <div class="color-input-wrapper">
+              <input type="color" id="qr-gradient-start-picker" value="#32ba7c">
+              <input type="text" id="qr-gradient-start" value="#32ba7c">
+            </div>
+          </div>
+          <div class="form-group" style="flex-grow: 1;">
+            <label for="qr-gradient-end">data-gradient-end</label>
+            <div class="color-input-wrapper">
+              <input type="color" id="qr-gradient-end-picker" value="#000000">
+              <input type="text" id="qr-gradient-end" value="#000000">
+            </div>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>🔳 Módulos (Pontos do QR)</legend>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;">
+          <div class="form-group">
+            <label for="qr-dot-style">data-dot-style</label>
+            <select id="qr-dot-style">
+              <option value="square">Quadrado (Padrão)</option>
+              <option value="dots">Pontos/Círculos</option>
+              <option value="rounded">Arredondado</option>
+              <option value="clover">Trevo</option>
+              <option value="leaf">Folha</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="qr-pattern">data-pattern</label>
+            <select id="qr-pattern">
+              <option value="">Nenhum (Padrão)</option>
+              <option value="cross">Cruz</option>
+              <option value="diamond">Diamante</option>
+              <option value="star">Estrela</option>
+              <option value="hexagon">Hexágono</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="qr-corner-style">data-corner-style</label>
+            <select id="qr-corner-style">
+              <option value="square">Quadrado (Padrão)</option>
+              <option value="cut">Corte Diagonal</option>
+            </select>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;">
+          <div class="form-group">
+            <label for="qr-border-radius">data-border-radius: <span id="qr-border-radius-val">0.5</span></label>
+            <input type="range" id="qr-border-radius" min="0" max="1" step="0.001" value="0">
+          </div>
+          <div class="form-group">
+            <label for="qr-module-gap">data-module-gap: <span id="qr-module-gap-val">0.05</span></label>
+            <input type="range" id="qr-module-gap" min="0" max="0.5" step="0.001" value="0.05">
+          </div>
+          <div class="form-group">
+            <label for="qr-module-rotate">data-module-rotate: <span id="qr-module-rotate-val">180</span>°</label>
+            <input type="range" id="qr-module-rotate" min="-360" max="360" step="0.001" value="180">
+          </div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>👁️ Olhos (Cantos de Posição)</legend>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+          <div class="form-group">
+            <label for="qr-eye-style">data-eye-style</label>
+            <select id="qr-eye-style">
+              <option value="square">Quadrado (Padrão)</option>
+              <option value="rounded">Arredondado</option>
+              <option value="circle">Círculo</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="qr-eye-radius">data-eye-radius: <span id="qr-eye-radius-val">0.07</span></label>
+            <input type="range" id="qr-eye-radius" min="0" max="1" step="0.001" value="0.07">
+          </div>
+        </div>
+        <div style="display: flex; gap: 15px;">
+          <div class="form-group" style="flex-grow: 1;">
+            <label for="qr-eye-color">data-eye-color</label>
+            <div class="color-input-wrapper">
+              <input type="color" id="qr-eye-color-picker" value="#32ba7c">
+              <input type="text" id="qr-eye-color" value="#32ba7c">
+            </div>
+          </div>
+          <div class="form-group" style="flex-grow: 1;">
+            <label for="qr-eye-inner-color">data-eye-inner-color</label>
+            <div class="color-input-wrapper">
+              <input type="color" id="qr-eye-inner-color-picker" value="#000000">
+              <input type="text" id="qr-eye-inner-color" value="#000000">
+            </div>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>🖼️ Logo Central</legend>
+        <div style="display: flex; gap: 15px;">
+          <div class="form-group" style="flex-grow: 1;">
+            <label for="qr-logo">URL / Data URI do Logo (`data-logo`)</label>
+            <input type="text" id="qr-logo" placeholder="Cole o link ou data URI do logo" value="icone.png">
+          </div>
+          <div class="form-group" style="flex-grow: 1;">
+            <label for="qr-logo-shape">Formato do Logo (`data-logo-shape`)</label>
+            <select id="qr-logo-shape">
+              <option value="square">Quadrado (Padrão)</option>
+              <option value="circle" selected>Círculo</option>
+            </select>
+          </div>
+        </div>
+        <div style="display: flex; gap: 15px;">
+          <div class="form-group" style="flex-grow: 1;">
+            <label for="qr-logo-size">data-logo-size: <span id="qr-logo-size-val">0.2</span></label>
+            <input type="range" id="qr-logo-size" min="0" max="1" step="0.001" value="0.2">
+          </div>
+          <div class="form-group" style="flex-grow: 1;">
+            <label for="qr-logo-padding">data-logo-padding: <span id="qr-logo-padding-val">0.050</span></label>
+            <input type="range" id="qr-logo-padding" min="0" max="1" step="0.001" value="0.050">
+          </div>
+        </div>
+      </fieldset>
+    </form>
+  </div>
+</div>
+<h1>▣ gerarQR no seu projeto web</h1>
+<p class="subtitle">Nunca vi algo tão simples de implementar</p>
+  <div class="grid">
+    <!-- QR Padrão -->
+    <div class="card">
+      <h2>QR Code Padrão</h2>
+      <p>QR Code básico sem customizações</p>
+      <div class="qr-wrapper">
+        <img id="gerarQR" data-value="Bom Dia :)">
+      </div>
+      <h4>Código Feito:</h4>
+      <div class="code-block">
+<code><span class="tag">&lt;img</span> <span class="attribute">id</span>=<span class="value">"gerarQR"</span>
+<span class="attribute">data-value</span>=<span class="value">"Bom Dia :)"</span><span class="tag">&gt;</span></code>
+      </div>
+      <h4>Como Aplicar:</h4>
+      <div class="code-block">
+<code><span class="tag">&lt;script</span> <span class="attribute">src</span>=<span class="value">"gerarQR.js"</span><span class="tag">&lt;/script&gt;</span></code>
+      </div>
+    </div>
+    <!-- QR com Cores -->
+    <div class="card">
+      <h2>Cores Personalizadas</h2>
+      <p>QR Code 100px com fundo amarelo claro</p>
+      <div class="qr-wrapper" style="background:#fef3c7">
+        <img id="gerarQR"
+             data-value="Cores Customizadas!"
+             data-width="100"
+             data-height="100"
+             data-color-dark="#444"
+             data-color-light="#fef3c7">
+      </div>
+      <h4>Código Feito:</h4>
+      <div class="code-block">
+<code><span class="tag">&lt;img</span> <span class="attribute">id</span>=<span class="value">"gerarQR"</span>
+<span class="attribute">data-value</span>=<span class="value">"Cores Customizadas!"</span>
+<span class="attribute">data-width</span>=<span class="value">"100"</span>
+<span class="attribute">data-height</span>=<span class="value">"100"</span>
+<span class="attribute">data-color-dark</span>=<span class="value">"<span style="background:#444;color:#fff">#444</span>"</span>
+<span class="attribute">data-color-light</span>=<span class="value">"<span style="background:#fef3c7;color:#000">#fef3c7</span>"</span><span class="tag">&gt;</span></code>
+      </div>
+    </div>
+    <!-- QR Arredondado -->
+    <div class="card">
+      <h2>Bordas Arredondadas</h2>
+      <p>Módulos com cantos suaves e arredondados</p>
+      <div class="qr-wrapper">
+        <img id="gerarQR"
+             data-value="Bordas Arredondadas"
+             data-border-radius="0.3"
+             data-color-dark="#059669">
+      </div>
+      <h4>Código Feito:</h4>
+      <div class="code-block">
+<code><span class="tag">&lt;img</span> <span class="attribute">id</span>=<span class="value">"gerarQR"</span>
+<span class="attribute">data-value</span>=<span class="value">"Bordas Arredondadas"</span>
+<span class="attribute">data-border-radius</span>=<span class="value">"0.3"</span>
+<span class="attribute">data-color-dark</span>=<span class="value">"<span style="background:#059669;color:#000">#059669</span>"</span><span class="tag">&gt;</span></code>
+      </div>
+    </div>
+    <!-- QR com Pontos -->
+    <div class="card">
+      <h2>Estilo de Pontos</h2>
+      <p>QR Code com pontos circulares</p>
+      <div class="qr-wrapper">
+        <img id="gerarQR"
+             data-value="Estilo Pontos"
+             data-dot-style="dots"
+             data-color-dark="#dc2626">
+      </div>
+      <h4>Código Feito:</h4>
+      <div class="code-block">
+<code><span class="tag">&lt;img</span> <span class="attribute">id</span>=<span class="value">"gerarQR"</span>
+<span class="attribute">data-value</span>=<span class="value">"Estilo Pontos"</span>
+<span class="attribute">data-dot-style</span>=<span class="value">"dots"</span>
+<span class="attribute">data-color-dark</span>=<span class="value">"<span style="background:#dc2626;color:#fff">#dc2626</span>"</span><span class="tag">&gt;</span></code>
+      </div>
+    </div>
+    <!-- QR com Gradiente Linear -->
+    <div class="card">
+      <h2>Gradiente Linear</h2>
+      <p>Gradiente diagonal de roxo para rosa</p>
+      <div class="qr-wrapper">
+        <img id="gerarQR"
+             data-value="Gradiente Linear"
+             data-gradient-start="#8b5cf6"
+             data-gradient-end="#ec4899"
+             data-gradient-type="linear">
+      </div>
+      <h4>Código Feito:</h4>
+      <div class="code-block">
+<code><span class="tag">&lt;img</span> <span class="attribute">id</span>=<span class="value">"gerarQR"</span>
+<span class="attribute">data-value</span>=<span class="value">"Gradiente Linear"</span>
+<span class="attribute">data-gradient-start</span>=<span class="value">"<span style="background:#8b5cf6;color:#000">#8b5cf6</span>"</span>
+<span class="attribute">data-gradient-end</span>=<span class="value">"<span style="background:#ec4899;color:#000">#ec4899</span>"</span>
+<span class="attribute">data-gradient-type</span>=<span class="value">"linear"</span><span class="tag">&gt;</span></code>
+      </div>
+    </div>
+    <!-- QR com Gradiente Radial -->
+    <div class="card">
+      <h2>Gradiente Radial</h2>
+      <p>Gradiente circular do centro para fora</p>
+      <div class="qr-wrapper">
+        <img id="gerarQR"
+             data-value="Gradiente Radial"
+             data-gradient-start="#0ea5e9"
+             data-gradient-end="#6366f1"
+             data-gradient-type="radial"
+             data-dot-style="rounded"
+             data-border-radius="0.25">
+      </div>
+      <h4>Código Feito:</h4>
+      <div class="code-block">
+<code><span class="tag">&lt;img</span> <span class="attribute">id</span>=<span class="value">"gerarQR"</span>
+<span class="attribute">data-value</span>=<span class="value">"Gradiente Radial"</span>
+<span class="attribute">data-gradient-start</span>=<span class="value">"<span style="background:#0ea5e9;color:#000">#0ea5e9</span>"</span>
+<span class="attribute">data-gradient-end</span>=<span class="value">"<span style="background:#6366f1;color:#000">#6366f1</span>"</span>
+<span class="attribute">data-gradient-type</span>=<span class="value">"radial"</span>
+<span class="attribute">data-dot-style</span>=<span class="value">"rounded"</span>
+<span class="attribute">data-border-radius</span>=<span class="value">"0.25"</span><span class="tag">&gt;</span></code>
+      </div>
+    </div>
+    <!-- QR com Olhos Básico -->
+    <div class="card">
+      <h2>Olhos Coloridos</h2>
+      <p>Cantos com cor diferente</p>
+      <div class="qr-wrapper">
+        <img id="gerarQR"
+             data-value="Olhos Customizados"
+             data-color-dark="#14532d"
+             data-eye-color="#16a34a"
+             data-eye-radius="0.2">
+      </div>
+      <h4>Código Feito:</h4>
+      <div class="code-block">
+<code><span class="tag">&lt;img</span> <span class="attribute">id</span>=<span class="value">"gerarQR"</span>
+<span class="attribute">data-value</span>=<span class="value">"Olhos Customizados"</span>
+<span class="attribute">data-color-dark</span>=<span class="value">"<span style="background:#14532d;color:#fff">#14532d</span>"</span>
+<span class="attribute">data-eye-color</span>=<span class="value">"<span style="background:#16a34a;color:#000">#16a34a</span>"</span>
+<span class="attribute">data-eye-radius</span>=<span class="value">"0.2"</span><span class="tag">&gt;</span></code>
+      </div>
+    </div>
+    <!-- QR com Olhos Estilo Circular -->
+    <div class="card">
+      <h2>Olhos Circulares</h2>
+      <p>Olhos com formato de círculo</p>
+      <div class="qr-wrapper">
+        <img id="gerarQR"
+             data-value="Olhos Circulares!"
+             data-color-dark="#1e293b"
+             data-eye-style="circle"
+             data-eye-color="#ef4444"
+             data-eye-inner-color="#fbbf24"
+             data-dot-style="clover">
+      </div>
+      <h4>Código Feito:</h4>
+      <div class="code-block">
+<code><span class="tag">&lt;img</span> <span class="attribute">id</span>=<span class="value">"gerarQR"</span>
+<span class="attribute">data-value</span>=<span class="value">"Olhos Circulares!"</span>
+<span class="attribute">data-color-dark</span>=<span class="value">"<span style="background:#1e293b;color:#fff">#1e293b</span>"</span>
+<span class="attribute">data-eye-style</span>=<span class="value">"circle"</span>
+<span class="attribute">data-eye-color</span>=<span class="value">"<span style="background:#ef4444;color:#000">#ef4444</span>"</span>
+<span class="attribute">data-eye-inner-color</span>=<span class="value">"<span style="background:#fbbf24;color:#000">#fbbf24</span>"</span>
+<span class="attribute">data-dot-style</span>=<span class="value">"clover"</span><span class="tag">&gt;</span></code>
+      </div>
+    </div>
+    <!-- QR com Olhos Rounded -->
+    <div class="card">
+      <h2>Olhos Arredondados</h2>
+      <p>Olhos externos e internos arredondados</p>
+      <div class="qr-wrapper">
+        <img id="gerarQR"
+             data-value="Olhos Rounded"
+             data-color-dark="#581c87"
+             data-eye-style="rounded"
+             data-eye-color="#a855f7"
+             data-eye-inner-color="#e879f9"
+             data-module-rotate="45">
+      </div>
+      <h4>Código Feito:</h4>
+      <div class="code-block">
+<code><span class="tag">&lt;img</span> <span class="attribute">id</span>=<span class="value">"gerarQR"</span>
+<span class="attribute">data-value</span>=<span class="value">"Olhos Rounded"</span>
+<span class="attribute">data-color-dark</span>=<span class="value">"<span style="background:#581c87;color:#fff">#581c87</span>"</span>
+<span class="attribute">data-eye-style</span>=<span class="value">"rounded"</span>
+<span class="attribute">data-eye-color</span>=<span class="value">"<span style="background:#a855f7;color:#000">#a855f7</span>"</span>
+<span class="attribute">data-eye-inner-color</span>=<span class="value">"<span style="background:#e879f9;color:#000">#e879f9</span>"</span>
+<span class="attribute">data-module-rotate</span>=<span class="value">"45"</span><span class="tag">&gt;</span></code>
+      </div>
+    </div>
+    <!-- QR com Logo SVG -->
+    <div class="card">
+      <h2>Com Logo SVG</h2>
+      <p>Logo centralizado no QR Code</p>
+      <div class="qr-wrapper">
+        <img id="gerarQR"
+             data-value="https://site.com"
+             data-color-dark="#0c4a6e"
+             data-logo="data:image/svg+xml;utf8,%3Csvg%20width%3D%2264%22%20height%3D%2264%22%20version%3D%221.1%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%3E%0A%20%3Cdefs%3E%0A%20%20%3ClinearGradient%20id%3D%22linearGradient913%22%20x1%3D%22399.57%22%20x2%3D%22399.57%22%20y1%3D%22545.8%22%20y2%3D%22517.8%22%20gradientTransform%3D%22matrix(2.1429%200%200%202.1429%20-856.74%20-1107.5)%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%0A%20%20%20%3Cstop%20stop-color%3D%22%233889e9%22%20offset%3D%220%22%2F%3E%0A%20%20%20%3Cstop%20stop-color%3D%22%235ea5fb%22%20offset%3D%221%22%2F%3E%0A%20%20%3C%2FlinearGradient%3E%0A%20%20%3ClinearGradient%20id%3D%22linearGradient971%22%20x1%3D%227.9373%22%20x2%3D%227.9373%22%20y1%3D%2215.081%22%20y2%3D%221.852%22%20gradientTransform%3D%22scale(3.7796)%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%0A%20%20%20%3Cstop%20stop-color%3D%22%23ffda66%22%20offset%3D%220%22%2F%3E%0A%20%20%20%3Cstop%20stop-color%3D%22%23fff670%22%20offset%3D%221%22%2F%3E%0A%20%20%3C%2FlinearGradient%3E%0A%20%20%3ClinearGradient%20id%3D%22linearGradient29148%22%20x1%3D%22278.26%22%20x2%3D%22258.8%22%20y1%3D%2271.187%22%20y2%3D%22318.24%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%0A%20%20%20%3Cstop%20stop-color%3D%22%23ffb74d%22%20offset%3D%220%22%2F%3E%0A%20%20%20%3Cstop%20stop-color%3D%22%23ff9000%22%20offset%3D%221%22%2F%3E%0A%20%20%3C%2FlinearGradient%3E%0A%20%3C%2Fdefs%3E%0A%20%3Cimage%20x%3D%221.5593%22%20y%3D%221.999%22%20width%3D%2260.882%22%20height%3D%2262.001%22%20preserveAspectRatio%3D%22none%22%20xlink%3Ahref%3D%22data%3Aimage%2Fpng%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAAPsAAAD7CAYAAACscuKmAAAABHNCSVQICAgIfAhkiAAAAAlwSFlz%20AAA7DgAAOw4BzLahgwAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAABENSURB%20VHic7Z3tdqO4EgDbTt7%2Fie8k%2B2MuE6XdX8JgA111jg8gsCSyFN0SePYmvbm9uwPwcr7f3YF3ceWL%20%2FcrnBvtyyRvCVYTY6jyu8veAH7YS9%2FQ3gDNf3JW%2Bn%2Fn84D1UpD6l%2BGeTIerv2n1bfgeOwRoZo%2B9k%209Z1C%2FjNc0DMSW8d63z%2FDucM%2BeHJa5brsmZvCWznyBV%2BV9FZYn6kPrktV8u%2FC%2Bkx9h%2BBoF%2Fqs4Jno%20kfxRe3BdsuhtrWdlXr1R%2Bcs5ysVekTySubr02jrK3wH2oyp5dZmVVdp%2FKUe4yDP5IoG9da8sWoce%20VKK4JXi2P6o7KnsZ77zYZySP1rNtXZfVNtJfHy%2FtroidbVvrXrte2e686yKvTLJ5IkeSR%2Ft13VF%2F%204HpUZLekjoSP9us2Z2b1d%2BHVF3kUzWckHz93p1x%2F32rL61NlHxyT6qMxT%2FZM6q9gXzXdr%2FZ3U155%20MWcz6pngWupsm%2BgOC89GdS14tj0r%2FUuEf8UFPhPNI8GtdW9%2FJL21rPQZzkU2Kx5F9kh2a93b78nv%209W9X6T%2F3rFxq0TwT3Vp6%2B%2FR3dRtWH7y%2BwnWoRvZx24ve4%2FL%2B%2F%2BVtKLsZ39X1e327Ocdswp6yz4qu%20o7SWuyJ7NZXX%2FUP06%2BNNls2k8F%2FyW%2FZR%2BFF6LfyX0ZebWi7sJvxeskeij9J5qbn%2BZOVZGq%2F7YPXR%20K4Nzk0XTmUk5Lbq1vUg%2FCu%2FVvZS%2FRPg9ZK%2BIriN6JHT02SKqW9twPaJJsTXRXcv%2BR%2BzrT6f2Osov%20be4u%2FNayWxJZsnvj8LuIfIgt9odxrJX%2BZ2N1q59eGVyDSnRfltbY%2FS627OP2TR5vBH%2BGct2OJb3u%2016bCbyn7GtEtoT3pPdm9qC7B0uszXJ%2FKZN2y%2FJZH0ccxuif7GOUt6ccbyHgjGK%2FHpR%2BbCb%2BV7BXR%20s1T9w1lGKbwlutW%2B1UevDK5NFOWjWfpFfC38XX7LPIo%2FSq%2FTfD3Bt7RnTdxtIvwWsj8juiV4Jnsl%20dRdjafV15rzgPERi6P%2BuY0T1ZB%2FXF%2FH0LLyeoFuWi%2BRW2yKPUd4av4tTNsWzsmeiW4%2FTdKqeif4h%20j5Jnk3Fe32bOBc6LJXR07BhBx%2BOtCH9T68v1qFN4K6r%2FGdrRKfsY5a0bkO7rNM%2FIXhV9XHqR3BJd%20R%2FZIcsbmEFG50VtS6aX%2B3NQxltxjmaj1hVH03YTfY8w%2BnvQipxXNLcm3EF2vR2UAIo%2BTYyMV4bXs%20Vhqvpddt%2FJEf0bXkbx2zW2JZkutxuiW6F9krouv2vT4CRETjeOtY7wUZ7%2Fq0BNcsqfw4LND9eUr%2B%20NbJXRbcm4fTnU%2BL03RNdt231Les7gIgtjR5Pe5mijvDj23PWdarH6h56ln7sx2rhZ2X3Tlp%2FItE%2F%20pRbRtexjW2Isq%2F0FGLGierTf%2Br6etdf7reie1ftlHPO22XhrnG49YstS9y0iutcvgFl0VPf2WSyP%200JZjs0iePfO3nsGPx0xF9xnZs%2FTdGqPPjNWtF2Ys2XVfrG2ALfDEHyflLEbprbo8rFd1R9csycvC%20PxvZI8mjMXom%2Bii8GEvdD4C9saLqsq2FHKXNGOX%2BMMpFHlP6XR%2B9WSm794mE12XRa7CW7F6fAF6F%20jqTRdXgv1Je9ohsNB6ai%2B0d2wFCZXuoxupb501nOpO9jm2NfEB3eiXUNRtdrhvduvt6v16c8qMge%20RXUrdR%2Bl%2FhRf9rWiAxyFtcJXJu088at9eSCTPZqUy8bokejWizOR6ERzOCre5PFsoLKidyXSRxPX%20v5iVPRubj3J7abz345ZIdICjUxHeO86Sem2Ed6nKPi6tN%2BS8GXcrskfp%2B9iWXgc4Opnw1fTde0nH%20i%2FAlTyLZK1Hde25eGatHj9jKJwBwMJ5J6S2ZPcG9SO96U5Hdi%2BqjuJH00ThdvwqbdhjgBFRTeo33%20%2BE2Mdf2d1RN0s2P12VdidZ2IDlcju6b1eF2GbU92ccqitv%2BRvVQTSR%2FNymdvxXmiA1wZK51fXq0d%20l%2FozvidvuVN6uSaL7NWxuvWMXaf51qSc%2FgMgPlyJKJ2Pxuc6Ta%2FM1qdYr%2FN5wnlR3Yru2Yy71Rai%20wxXxrvEsQ9ZlUXactSsi8bu7XnSPOmndBEjdAX5TdcrzK3LKdUvLnj0iiO5E1R%2B1WHUjP1yZ6Fqf%20daqaKT9sV36VoztkRexM8iiyIzp0IErhs4zZ8m06U%2FZk91L4sSySe1VnAJpS8Sea4C6l8pUxu%2B5Q%20FtVnxuvcBKATlegeTXp7NwSvjV%2FcCwdFd5HZlB0AbKqpfZRte%2FWKSP7oLZJcz75bEwdRZ7gJQEe8%20jFnE9q3impW%2BP%2FgVjdmjDnh3m0h4swMAjckCa%2BRWFFhNstn4TPS1KTzSQ2fWDJlnPDPrrzx603ef%20aAxhNcS4HSBGO%2BJJHz3lSj27DwdaHdAVVe461vFeGwDdeYVnN5HaG3RZA9XUPeoMQDcqnqzxz20j%20e6nG64DXiN4HAHNEPln%2BeXU8UPnVW3ViIBqzA0CM5000ZzY1SZe9QZfdOaJUw2wQAFwqgdY6Th9v%20Uv0hjG5YjKUE5UgP4BNN0uljosm5kOqjt0rDALAPlQCbOnivHKQqfKZBbgoAP1Rn5K3vzEb2W%2BUn%20rtl%2BZt4B9mVmzO7un%2FnHKyplY8cAYB3Tj9UqVP8Nuk0aA4DNsCb1dPkvKr9ntyq0GuUmALA9kV9T%2082Qzj94qHSALAFhP1adVXs38u%2FERSA2wH5v4tTayVzrADQBgnq28mnpdFgAuBLIDNGGN7KTnAO9n%202kMiO0ATkB2gCcgO0ARkB2gCsgM0AdkBmoDsAE1AdoAmIDtAE5AdoAnIDtAEZAdoArIDNAHZAZqA%207ABNQHaAJiA7QBOQHaAJyA7QBGQHaAKyAzQB2QGagOwATUB2gCYgO0ATkB2gCcgO0ARkB2gCsgM0%20AdkBmoDsAE1AdoAmIDtAE5AdoAnIDtAEZAdoArIDNAHZAZqA7ABNQHaAJiA7QBOQHaAJyA7QBGQH%20aAKyAzQB2QGagOwATUB2gCYgO0ATkB2gCcgO0ARkB2gCsgM0AdkBmoDsAE1AdoAmIDtAE5AdoAnI%20DtAEZAdoArIDNAHZAZqA7ABNQHaAJiA7QBOQHaAJyA7QBGQHaAKyAzQB2QGagOwATUB2gCYgO0AT%20kB2gCcgO0ARkB2gCsgM0AdkBmoDsAE1AdoAmIDtAE5AdoAnIDtAEZAdoArIDNAHZAZqA7ABNQHaA%20JiA7QBOQHaAJyA7QBGQHaAKyAzQB2QGagOwATUB2gCYgO0ATkB2gCcgO0ARkB2gCsgM0AdkBmoDs%20AE1AdoAmIDtAE5AdoAnIDtAEZAdowhrZvzfvBQDMMu0hkR2gCcgO0ARL9mp6kB1Hug8wz1ZePRy3%20VWRHbID92MSvtbJ%2Fq6Uu97YBwKfq04xX%2F469W4XBl6xj1nQAAGpEfnlOmkSRfWzk2ygHgPehnUyD%207jNjdq%2FSqbsNADwQObTaLU%2F27C6hoz5yA%2ByH9qzi5QP34IuzDSI9wLZYTq0NtN%2BVND5rUIz9UV0A%208JdZb54KtDNjdi%2ByVx4PIDmAjzXZVgmwm87Gz4zZKzcCAPDxInZlCC2SyF95XdZq0LqrVF%2B0AYBH%20qhny7A3gH9lsvFXuRXXdQSQHmCfyyfLPq%2BMBLXsW1XWZdUwmOTcBgJona%2Fxz27hbhUaZ18BXsUNe%20GwDdqXhm%2BWYdr%2Bv7VZbNxlsVZeN3Lzt4aBwARMT3bFyvzJmFXlXH7FmDlc4AwF%2FWzInNeFYas1tf%20yBr%2FctatSI%2F8AD9YblTd8jxzHcsevUVjB92RSHRSeYC%2FRMNcT%2FjMtVJgrfyePUotorsNqTxAnYpH%202YS4V6%2BI1NJ43Rnd4JfxqaQdVhsAV0Zf%2B5HQnleWh14bv6j8xNW7i3idiO5AAPBIxR%2FLN%2Bu7Io5v%201R%2FCZJ2J7kBEd4BaVK86tSqYVt6g09tR%2Bp6lHl7dCA9XJrrW93LqYXvm36CbuftUojtAV6pRPRsu%20l1N4kbn%2FScSM9Flab7XFDQCuSHS9Z4GzOumdtSsiIh%2FOgTe1tMpuw%2BeutnW5Pr7SDsDZsUS3JtdG%20mf84n69h6U3ShXwWOnsb1seK9R3pJnZUvw37bkankBu64GXFWXacDY3H%2Bl28yC4yH92tjz6mUrde%20BzgjWfpupetjBPei%2Bij%2BWJ%2FX9j8qsi%2Fr1vaM6JUbAcLDFYjS92isruUet7PZ%2BDSNj2QXWRfddZm1%20Lc621xbAWaiIbqXqnuRa9mys7kpflX1Z97az6O0db7XhlQEcnUx0%2FXjaEt2K8DNPtVxmZdf7PKnF%202WeVW%2FVmbQMcjWrqHqXtM6KXZuBHMtlF%2FLG6t62XUbpvtWHV4x0H8G68NHrmXZS1EV23v3o2fqQi%20XyR89t1oG%2BHhqKwV3XuW7ok%2BK73JrOzLeiRydb8lbVV4rwzgFVhirYno3nh97bvwIVXZReajejbx%20Zm2vKUd6eCVRNF%2BW0csyUVS3Zt6ffplmYa3sa1PyNd9dUwfA1mRj5Wwyrpq%2Be4%2FaVk3KjczILuIL%20V5mgs74XlWfHzWYFALN4YnnR3Ivq3ptx%2FxM%2FqlcftZXln5VdJH72rvdX6qge651UVBfiwyyRPJbk%20yzJL3bXsWnQtvE7hRWLpU7aQfeb42fpnyb6L%2FKDJhPGeny%2FLakQfZbdE934A83T6vrBGdpFc%2BC3H%201NWTZBwPW1GdhItEj9L36s9Xteiro7rIetlFasJXs4DsJGZPjFl7mCG75iLJK6JHwlvR3Hrc9pTo%20ItvJHm17wmfPKr19HtF%2BRIeMNdF8jejem3JPP1rLeEZ2EVvwNe%2B0R3dRq7xah7dtwQ3huswGihnR%20Ky%2FJeI%2FWrN%2BoL8ux3ZlzcXlWdpHnx%2BxemlKRPnscMXN33HQyBN7KzH9L67qzIncmePVHLdEjtt1E%20F8n%2FWaoK32Kn57dh%2FUv%2B%2Fnt0X873v%2BXvjWdZvw%2Fbd%2BOztHlT694PcHR%2FRO3zzguuR2X4GEV07%2FHa%207CuwM4%2FYvH5PsYXsInXhx2fm1mcUXIv%2BIT83jeVzG8puYktvLcXZhutTSdmXZSb6uG6l55HoVuZg%209c8rm2Yr2UVqwov8ln45zhJey77Ur2W%2FD3VG%2F5rt7ONCuA6ZQJbgy7YlZia7V2aNzXeP6Atbyi7i%20C2%2BxnOx9ONaSfPnoqD7KrqWP0noRInxHIoks4byIrlP4b4nTdOsGYX2yPj7N1rKL2MLr6D5G6VF6%207w9hiW7JrkWfSem9Mjg3z47RM9mzMbwVxV8uusg%2BsovUhBf5HYllOMaSXG9bonvCi8TRHcmvj5W2%20L%2BuVqO6l71akj8blluC7iy6yn%2BwideEXRvG%2F1fHjJFw1qi%2FDgyzCi7MN18GTyRurW3J6Y%2B7KePzt%20oou85gKP0mVrMk0LG617%2B59J5aNyOA%2BeNLMpvBXdvbJMdKvdSp834ZUXtRdJ14gfRXMvfSey96Ua%202cd1T%2FbKtlWf1a7Xv1149QU%2BE%2BXH9ehTGadHokd%2FA24A5yMSxxq3e6l8JcpnEfzt0XzkXRdzFFVn%20pI%2F2efVk7cM1sUQf1yuiZ%2Futeqw2re3deedFHkX5cT0St7Kt66q0DdciiqjVlD7attYrbb%2BUI1zg%20M9LrZSZ2JW0%2Fwt8AXkMUXbP0u5KeH1LyhaNc6JVZ8eoNIFp6bR3l7wD7kcmXCVwV2xP6raKLHO8i%20r0g%2FbldvBl7dRzt%2F2J9Z6Sv7vXqj8pdz5It9VvxofaY%2BuC5VIatR%2B%2FCCj5zhQp95NDYTvc9w7rAP%20M5LOzKIfUvKFs13wa5%2BJrznPs%2F1t4Ic10j0j8aElXzjzBV3p%2B5nPD95DRdxTyK25igxbncdV%2Fh7w%20w1ZinlLwkStf3Fc%2BN9iX04tt0V2I7uffkUuKXOE%2F2%2B1WpyDcm1gAAAAASUVORK5CYII%3D%20%22%2F%3E%0A%20%3Crect%20x%3D%224%22%20y%3D%223.9686%22%20width%3D%2256.002%22%20height%3D%2256.002%22%20rx%3D%2213.002%22%20ry%3D%2213.002%22%20fill%3D%22url(%23linearGradient971)%22%20stroke-width%3D%223.7796%22%2F%3E%0A%20%3Ccircle%20cx%3D%221.6395%22%20cy%3D%2232.044%22%20r%3D%220%22%20fill%3D%22url(%23linearGradient913)%22%20stroke-width%3D%221.5715%22%2F%3E%0A%20%3Cg%20transform%3D%22matrix(.73077%200%200%20.73077%208.6154%206.0098)%22%3E%0A%20%20%3Cpath%20transform%3D%22matrix(.15569%20-.012232%20.012264%20.15529%20-13.164%207.608)%22%20d%3D%22m289.11%2012.419c-16.619%2014.106-29.473%2026.874-38.791%2038.285-17.372%2021.275-24.655%2045.731-26.293%2052.66-0.77308%203.2692-0.86247%2011.276%200.92203%2022.292-23.312-22.558-54.851-24.502-90.122-20.747-11.147%201.1875-22.307%203.7723-33.033%202.2343%203.889%2021.447%208.6598%2036.313%2013.873%2050.092%209.7182%2025.69%2027.243%2044.24%2032.421%2049.127%203.5581%203.3592%2016.444%2010.326%2036.724%2015.422-2.6535%200.60066-5.6949%200.93281-8.0681%201.7396-31.684%2010.772-47.37%2038.894-59.516%2072.985-3.7618%2010.559-7.3793%2020.734-13.415%2029.734%2021.015%205.7908%2037.58%208.9331%2052.258%2010.209%2027.365%202.3773%2051.689-5.3698%2058.338-7.9172%206.6497-2.5473%2028.427-18.295%2048.459-52.928%202.7813-4.8084%204.8662-10.012%206.744-15.441%206.5033%2025.389%2013.901%2044.777%2022.593%2056.648%2019.769%2027%2051.296%2033.552%2087.46%2034.926%2011.202%200.425%2019.645%201.9719%2030.04%205.0339-0.771-21.785-0.38821-39.679-3.5692-54.065-5.93-26.82-20.615-47.697-25.038-53.278-2.9118-3.6734-14.005-11.855-31.868-19.532%2011.076%200.75068%2021.062%200.75003%2028.75-1.2465%2032.389-8.4115%2050.114-35.305%2064.734-68.409%204.528-10.254%209.8773-16.428%2016.558-24.96-20.532-7.3207-37.826-15.371-52.37-17.722-27.116-4.3839-51.935%201.5473-58.754%203.5989-2.8396%200.85434-8.8566%204.4213-16.08%209.955%208.7873-32.141-5.5841-60.877-26.864-90.03-6.6084-9.0545-12.053-18.613-16.093-28.668zm-20.785%20199.35c1.179%201.3046%202.0289%202.486%203.2698%203.8202-0.62155%200.02373-1.2696%200.07963-1.8969%200.10875-0.45867-1.3634-0.91447-2.5904-1.3728-3.929z%22%20fill%3D%22url(%23linearGradient29148)%22%2F%3E%0A%20%20%3Cpath%20transform%3D%22matrix(.15569%20-.012232%20.012264%20.15529%20-13.164%207.608)%22%20d%3D%22m379.8%20328.67c-48.197-38.866-62.217-62.496-106.83-111.45%22%20fill%3D%22none%22%20stroke%3D%22%23ffe57f%22%20stroke-linecap%3D%22round%22%20stroke-miterlimit%3D%221%22%20stroke-width%3D%2212.823%22%2F%3E%0A%20%20%3Cpath%20transform%3D%22matrix(.15223%20-.034777%20.034869%20.15183%20-15.024%2014.82)%22%20d%3D%22m260.27%20212.28c51.135-20.009%2087.478-32.821%20148.27-45.073%22%20fill%3D%22none%22%20stroke%3D%22%23ffe57f%22%20stroke-linecap%3D%22round%22%20stroke-miterlimit%3D%221%22%20stroke-width%3D%2212.823%22%2F%3E%0A%20%20%3Cpath%20transform%3D%22matrix(.15223%20-.034777%20.034869%20.15183%20-14.988%2014.311)%22%20d%3D%22m259.32%20215.41c5.836-53.577%2011.504-105.83%2029.592-157.88%22%20fill%3D%22none%22%20stroke%3D%22%23ffe57f%22%20stroke-linecap%3D%22round%22%20stroke-miterlimit%3D%221%22%20stroke-width%3D%2212.823%22%2F%3E%0A%20%20%3Cpath%20transform%3D%22matrix(.15223%20-.034777%20.034869%20.15183%20-15.103%2014.699)%22%20d%3D%22m140.48%20106.61c38.372%2039.706%2073.692%2075.196%20120.11%20106.54%22%20fill%3D%22none%22%20stroke%3D%22%23ffe57f%22%20stroke-linecap%3D%22round%22%20stroke-miterlimit%3D%221%22%20stroke-width%3D%2212.823%22%2F%3E%0A%20%20%3Cpath%20transform%3D%22matrix(.14914%20-.046224%20.046346%20.14875%20-15.379%2018.462)%22%20d%3D%22m107.72%20265.66c58.955-13.16%2091.924-28.917%20144.75-55.859%22%20fill%3D%22none%22%20stroke%3D%22%23ffe57f%22%20stroke-linecap%3D%22round%22%20stroke-miterlimit%3D%221%22%20stroke-width%3D%2212.823%22%2F%3E%0A%20%20%3Cpath%20d%3D%22m39.999%2037.105c0.06219%201.5124-2.1196%201.6167-2.1344%203.4638-0.01273%201.6054-0.3184%203.0179-1.5567%203.8296-1.2385%200.81175-2.8284-0.04366-4.2281%200.01767-1.3997%200.06118-2.4391%201.0315-3.7396%200.33091-1.3006-0.70054-1.3187-1.8214-2.0701-3.0415-0.75132-1.22-2.2057-2.1099-2.2679-3.6222-0.06214-1.5123%201.3968-2.2352%202.0453-3.5166%200.64841-1.2812%200.469-3.2461%201.7073-4.0578%201.2385-0.81174%202.5913%200.17188%203.9912%200.11065%201.3997-0.06133%202.9241-1.0743%204.2246-0.37375%201.3006%200.70068%201.0747%202.495%201.8261%203.715%200.75132%201.22%202.1402%201.6318%202.2023%203.1441z%22%20fill%3D%22%23ffe57f%22%2F%3E%0A%20%20%3Cpath%20d%3D%22m37.512%2040.725c-0.62624%201.2264-2.7813%200.0034-3.4812%201.0274-0.71528%201.0465-0.81114%202.3185-2.1163%202.245-1.1896-0.06705-0.82728-2.1942-1.8144-2.7622-0.98736-0.56808-3.1819%200.85592-3.7363-0.44353-0.57674-1.3521%201.7636-1.3911%201.7313-2.8676-0.03244-1.4767-2.5985-2.3058-2.0062-3.3445%200.59211-1.0385%202.7428%200.07845%203.7262-0.49638%200.98339-0.57498%201.1219-3.0787%202.3134-3.0828s0.91521%202.5475%201.9024%203.1157c0.98731%200.56794%203.2942-0.69325%203.8936%200.34117%200.59927%201.0346-2.5568%201.8839-2.5528%203.0269%200.0039%201.1429%202.6842%202.1758%202.1404%203.2407z%22%20fill%3D%22%23fff8e1%22%2F%3E%0A%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A"
+             data-logo-size="0.25"
+             data-logo-padding="0.13"
+             data-dot-style="leaf">
+      </div>
+      <h4>Código Feito:</h4>
+      <div class="code-block">
+<code><span class="tag">&lt;img</span> <span class="attribute">id</span>=<span class="value">"gerarQR"</span>
+<span class="attribute">data-value</span>=<span class="value">"https://site.com"</span>
+<span class="attribute">data-color-dark</span>=<span class="value">"<span style="background:#0c4a6e;color:#fff">#0c4a6e</span>"</span>
+<span class="attribute">data-logo</span>=<span class="value">"data:image/svg+xml;utf8,&lt;svg ...&gt;"</span>
+<span class="attribute">data-logo-size</span>=<span class="value">"0.25"</span>
+<span class="attribute">data-logo-padding</span>=<span class="value">"0.13"</span>
+<span class="attribute">data-dot-style</span>=<span class="value">"leaf"</span><span class="tag">&gt;</span></code>
+      </div>
+    </div>
+    <!-- QR com Logo Emoji -->
+    <div class="card">
+      <h2>Logo Emoji</h2>
+      <p>Usando emoji como logo</p>
+      <div class="qr-wrapper">
+        <img id="gerarQR"
+             data-value="Emoji no centro!"
+             data-gradient-start="#059669"
+             data-gradient-end="#10b981"
+             data-eye-inner-color="#0c4a6e"
+             data-dot-style="rounded"
+             data-border-radius="0.3"
+             data-logo="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50' y='80' font-size='85' text-anchor='middle'%3E😍%3C/text%3E%3C/svg%3E"
+             data-logo-size="0.2"
+             data-logo-shape="circle">
+      </div>
+      <h4>Código Feito:</h4>
+      <div class="code-block">
+<code><span class="tag">&lt;img</span> <span class="attribute">id</span>=<span class="value">"gerarQR"</span>
+<span class="attribute">data-value</span>=<span class="value">"Emoji no centro!"</span>
+<span class="attribute">data-gradient-start</span>=<span class="value">"<span style="background:#059669;color:#000">#059669</span>"</span>
+<span class="attribute">data-gradient-end</span>=<span class="value">"<span style="background:#10b981;color:#000">#10b981</span>"</span>
+<span class="attribute">data-eye-inner-color</span>=<span class="value">"<span style="background:#0c4a6e;color:#fff">#0c4a6e</span>"</span>
+<span class="attribute">data-dot-style</span>=<span class="value">"rounded"</span>
+<span class="attribute">data-border-radius</span>=<span class="value">"0.3"</span>
+<span class="attribute">data-logo</span>=<span class="value">"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50' y='80' font-size='85' text-anchor='middle'%3E😍%3C/text%3E%3C/svg%3E"</span>
+<span class="attribute">data-logo-size</span>=<span class="value">"0.2"</span>
+<span class="attribute">data-logo-shape</span>=<span class="value">"circle"</span><span class="tag">&gt;</span></code>
+      </div>
+    </div>
+    <!-- QR Tudo Junto -->
+    <div class="card">
+      <h2>Super Completo</h2>
+      <p>Todas as customizações juntas</p>
+      <div class="qr-wrapper">
+        <img id="gerarQR"
+             data-value="Super Customizado!"
+             data-gradient-start="#05b"
+             data-gradient-end="#ef4444"
+             data-dot-style="rounded"
+             data-border-radius="0.35"
+             data-eye-style="circle"
+             data-eye-color="#7c2d12"
+             data-eye-inner-color="#fb923c"
+             data-logo="icone.svg"
+             data-logo-size="0.22"
+             data-logo-padding="0.001">
+      </div>
+      <h4>Código Feito:</h4>
+      <div class="code-block">
+<code><span class="tag">&lt;img</span> <span class="attribute">id</span>=<span class="value">"gerarQR"</span>
+<span class="attribute">data-value</span>=<span class="value">"Super Customizado!"</span>
+<span class="attribute">data-gradient-start</span>=<span class="value">"<span style="background:#05b;color:#fff">#05b</span>"</span>
+<span class="attribute">data-gradient-end</span>=<span class="value">"<span style="background:#ef4444;color:#000">#ef4444</span>"</span>
+<span class="attribute">data-dot-style</span>=<span class="value">"rounded"</span>
+<span class="attribute">data-border-radius</span>=<span class="value">"0.35"</span>
+<span class="attribute">data-eye-style</span>=<span class="value">"circle"</span>
+<span class="attribute">data-eye-color</span>=<span class="value">"<span style="background:#7c2d12;color:#fff">#7c2d12</span>"</span>
+<span class="attribute">data-eye-inner-color</span>=<span class="value">"<span style="background:#fb923c;color:#000">#fb923c</span>"</span>
+<span class="attribute">data-logo</span>=<span class="value">"icone.svg"</span>
+<span class="attribute">data-logo-size</span>=<span class="value">"0.22"</span>
+<span class="attribute">data-logo-padding</span>=<span class="value">"0.001"</span><span class="tag">&gt;</span></code>
+      </div>
+    </div>
+  </div>
+  <!-- Documentação -->
+  <div class="docs">
+    <h2>📚 Documentação Completa</h2>
+    <h3 style="margin:10px 0">🔧 Como Usar (uso livre)</h3>
+<button class="btn-download" id="baixarJS">Baixar gerarQR.js (31,6 KB)</button>
+<script>
+document.getElementById("baixarJS").addEventListener("click", function () {
+  const link = document.createElement("a");
+  link.href = "gerarQR.js"; 
+  link.download = "gerarQR.js"; 
+  link.click();
+});
+</script>
+    <div class="code-block" style="margin-bottom:0">
+<code><span class="tag">&lt;img</span> <span class="attribute">id</span>=<span class="value">"gerarQR"</span>
+<span class="attribute">data-value</span>=<span class="value">"Texto do QR Code"</span>
+<span class="attribute">data-color-dark</span>=<span class="value">"<span style="background:#000;color:#fff">#000000</span>"</span>
+<span class="attribute">data-color-light</span>=<span class="value">"<span style="background:#fff;color:#000">#ffffff</span>"</span>
+<span class="attribute">data-gradient-start</span>=<span class="value">"<span style="background:#8b5cf6;color:#000">#8b5cf6</span>"</span>
+<span class="attribute">data-gradient-end</span>=<span class="value">"<span style="background:#ec4899;color:#000">#ec4899</span>"</span>
+<span class="attribute">data-dot-style</span>=<span class="value">"rounded"</span>
+<span class="attribute">data-border-radius</span>=<span class="value">"0.3"</span>
+<span class="attribute">data-eye-style</span>=<span class="value">"circle"</span>
+<span class="attribute">data-eye-color</span>=<span class="value">"<span style="background:#7c2d12;color:#fff">#7c2d12</span>"</span>
+<span class="attribute">data-eye-inner-color</span>=<span class="value">"<span style="background:#fb923c;color:#000">#fb923c</span>"</span>
+<span class="attribute">data-logo</span>=<span class="value">"data:image/base64"</span>
+<span class="attribute">data-logo-size</span>=<span class="value">"0.2"</span>
+<span class="attribute">data-logo-shape</span>=<span class="value">"circle"</span><span class="tag">&gt;</span>
+<br><span class="tag">&lt;script</span> <span class="attribute">src</span>=<span class="value">"gerarQR.js"</span><span class="tag">&lt;/script&gt;</span></code>
+    </div>
+    <h3 style="margin:10px 0">⚙️ TODAS AS PROPRIEDADES</h3>
+    <div class="code-block" style="margin-bottom:0">
+<code><strong>BÁSICO:</strong>
+• <span class="attribute">data-value</span>: Texto/URL (obrigatório)
+• <span class="attribute">data-width</span>: Largura em px (padrão: 1000)
+• <span class="attribute">data-height</span>: Altura em px (padrão: 1000)
+• <span class="attribute">data-correction</span>: L, M, Q, H (padrão: H)
+
+<strong>CORES:</strong>
+• <span class="attribute">data-color-dark</span>: Cor dos módulos
+• <span class="attribute">data-color-light</span>: Cor de fundo
+• <span class="attribute">data-gradient-start</span>: Cor inicial gradiente
+• <span class="attribute">data-gradient-end</span>: Cor final gradiente
+• <span class="attribute">data-gradient-type</span>: linear ou radial
+
+<strong>MÓDULOS:</strong>
+• <span class="attribute">data-dot-style</span>: square, dots, clover, leaf
+• <span class="attribute">data-border-radius</span>: 0 a 1
+• <span class="attribute">data-pattern</span>: cross, diamond, star, hexagon
+• <span class="attribute">data-module-gap</span>: 0 a 0.5
+• <span class="attribute">data-module-rotate</span>: -360 a 360 graus
+• <span class="attribute">data-corner-style</span>: square, cut
+
+<strong>OLHOS:</strong>
+• <span class="attribute">data-eye-style</span>: square, rounded, circle
+• <span class="attribute">data-eye-color</span>: Cor do anel externo
+• <span class="attribute">data-eye-inner-color</span>: Cor do centro
+• <span class="attribute">data-eye-radius</span>: 0 a 1
+
+<strong>LOGO:</strong>
+• <span class="attribute">data-logo</span>: URL ou data URI
+• <span class="attribute">data-logo-size</span>: 0 a 1 (padrão: 0.2)
+• <span class="attribute">data-logo-shape</span>: square ou circle
+• <span class="attribute">data-logo-padding</span>: 0 a 1 (padrão: 0.1)
+
+<strong>EFEITOS:</strong>
+• <span class="attribute">data-shadow</span>: true ou false
+• <span class="attribute">data-shadow-color</span>: Cor rgba ou #fff
+• <span class="attribute">data-shadow-blur</span>: Número (padrão: 4)</code>
+    </div>
+  </div>
+</div>
+<script src="gerarQR.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('qr-config-form');
+    const img = document.getElementById('custom-qr-image');
+    const generateButton = document.querySelector('.generate-button');
+    const configMap = {
+      'qr-value': 'data-value',
+      'qr-width': 'data-width',
+      'qr-height': 'data-height',
+      'qr-error-correction': 'data-correction',
+      // Cores
+      'qr-color-dark': 'data-color-dark',
+      'qr-color-light': 'data-color-light',
+      // Gradiente
+      'qr-gradient-type': 'data-gradient-type',
+      'qr-gradient-start': 'data-gradient-start',
+      'qr-gradient-end': 'data-gradient-end',
+      // Módulos
+      'qr-dot-style': 'data-dot-style',
+      'qr-border-radius': 'data-border-radius',
+      'qr-pattern': 'data-pattern',
+      'qr-module-gap': 'data-module-gap',
+      'qr-module-rotate': 'data-module-rotate',
+      'qr-corner-style': 'data-corner-style',
+      // Olhos
+      'qr-eye-style': 'data-eye-style',
+      'qr-eye-color': 'data-eye-color',
+      'qr-eye-inner-color': 'data-eye-inner-color',
+      'qr-eye-radius': 'data-eye-radius',
+      // Logo
+      'qr-logo': 'data-logo',
+      'qr-logo-size': 'data-logo-size',
+      'qr-logo-shape': 'data-logo-shape',
+      'qr-logo-padding': 'data-logo-padding'
+    };
+    function updateAttributes() {
+      Object.keys(configMap).forEach(inputID => {
+        const inputElement = document.getElementById(inputID);
+        const dataAttribute = configMap[inputID];
+        if (inputElement) {
+          let value = inputElement.value;
+          if (dataAttribute.startsWith('data-gradient-')) {
+            const gradientType = document.getElementById('qr-gradient-type').value;
+            if (!gradientType && dataAttribute !== 'data-gradient-type') {
+              value = '';
+            }
+          }
+          img.setAttribute(dataAttribute, value);
+        }
+      });
+      if (window.gerarQR) {
+        window.gerarQR(img);
+      }
+    }
+    document.querySelectorAll('input[type="color"]').forEach(picker => {
+      const textInput = document.getElementById(picker.id.replace('-picker', ''));
+      picker.addEventListener('input', () => {
+        textInput.value = picker.value;
+        updateAttributes();
+      });
+      textInput.addEventListener('input', () => {
+        picker.value = textInput.value;
+        updateAttributes();
+      });
+    });
+    document.querySelectorAll('input[type="range"]').forEach(range => {
+      const valSpan = document.getElementById(range.id + '-val');
+      range.addEventListener('input', () => {
+        valSpan.textContent = range.value;
+        updateAttributes();
+      });
+    });
+    form.addEventListener('input', updateAttributes);
+    updateAttributes();
+  });
+</script>
+</body>
+</html>
